@@ -1,0 +1,121 @@
+:root {
+  --forest:#064638;
+  --pickle:#baed69;
+  --ice:#f2f6f0;
+  --ink:#14382e;
+  --soft:#49665c;
+  --line:#acc1b6;
+  color:var(--ink);
+  background:var(--ice);
+  font:16px/1.45 "Avenir Next", "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+* { box-sizing:border-box }
+body, h1, h2, p, h3, ul, dl, dd { margin:0 }
+.wrap { width:min(1070px,92%); margin:auto }
+header { border-bottom:1px solid #d4e2d6 }
+.bar, .brand, button, .field, .modes { display:flex; align-items:center }
+.bar { justify-content:space-between; padding:21px 0 }
+.brand { font-weight:850; letter-spacing:-1.4px; font-size:1.65rem; gap:8px }
+.brand svg { width:40px; height:40px }
+.symbols { position:absolute; width:0; height:0 }
+button, select, input { font:inherit; color:inherit; border:0; background:none; padding:0; min-width:0 }
+input { width:100%; font-weight:650; font-size:1.1rem; padding:10px 12px }
+button, select, summary { cursor:pointer }
+button { justify-content:center; gap:8px; min-height:44px; font-weight:650; border-radius:10px }
+button svg { flex:none; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+[hidden] { display:none }
+#reset-demo { font-size:.91rem; color:var(--forest); padding:0 8px }
+button:hover, #reset-demo:hover { background:#dcead9 }
+:focus-visible { outline:3px solid #1972b7; outline-offset:3px }
+main.wrap { display:grid; grid-template-columns:1.26fr 1fr; align-items:start; gap:8%; padding:clamp(34px,6vh,80px) 0 }
+h1, h2, h3 { line-height:1.2; letter-spacing:-.035em; font-weight:800 }
+h1 { font-size:clamp(2rem,3.55vw,2.85rem); letter-spacing:-.055em }
+p { color:var(--soft); margin-top:8px }
+.modes { background:#e0ebdf; border-radius:14px; padding:5px; gap:3px; margin:24px 0 20px }
+.modes button { flex:1 }
+.modes [aria-pressed=true] { color:white; background:var(--forest) }
+.editor > label { font-weight:650; font-size:.95rem }
+.field { background:white; border:1px solid var(--line); border-radius:11px; min-width:0 }
+.field:focus-within { outline:3px solid #1972b7; outline-offset:1px }
+.field :focus { outline:none }
+.field:has([aria-invalid=true]) { border-color:#b3311c }
+select { min-width:68px; font-weight:600; background:#eaf2e8; border-radius:7px; padding:7px 5px 7px 10px; margin:4px; text-align:center }
+select:disabled { opacity:1; cursor:default }
+#target-box { margin:6px 0 }
+#target { font-size:1.35rem; padding:10px 15px }
+#target-unit { min-width:86px; margin:6px; padding:9px }
+small { color:var(--soft); font-size:.84rem }
+h2 { font-size:1.5rem }
+.editor h2 { margin-top:28px }
+.editor h2 + p { margin-top:4px; font-size:.95rem }
+#packs { margin:18px 0 }
+.pack { display:grid; grid-template-columns:auto 1.15fr 1fr auto; gap:3px 10px; align-items:center; margin-top:12px }
+.pack:not(:has(button)) { grid-template-columns:auto 1.15fr 1fr }
+.tag { width:29px; height:29px; border-radius:50%; background:#dbe9d7; color:var(--forest); font-weight:750; display:grid; place-items:center; font-size:.88rem }
+.cost { padding-left:12px; color:var(--soft) }
+.cost input { padding-left:7px; color:var(--ink) }
+.pack button { width:38px; color:var(--soft) }
+.pack small { grid-column:2/-1 }
+.error { color:#9b2918 }
+#add { width:100%; color:var(--forest); min-height:48px; border:1.5px dashed #6a897c }
+details { margin-top:22px; font-size:.93rem }
+summary { color:var(--forest); font-weight:600 }
+.receipt { position:sticky; top:24px; background:white; border-radius:20px 20px 0 0; filter:drop-shadow(0 12px 18px #09382714); --pad:clamp(22px,3vw,36px) }
+.receipt::after { content:""; position:absolute; left:0; right:0; bottom:-11px; height:12px; background:linear-gradient(135deg, white 50%, transparent 50%) 0/22px 22px, linear-gradient(-135deg, white 50%, transparent 50%) 0/22px 22px }
+.top { position:relative; background:var(--forest); color:white; border-radius:inherit; padding:var(--pad); overflow:hidden; display:grid; gap:4px }
+.top h2 { font-size:1.08rem; font-weight:500; letter-spacing:0 }
+#total { color:var(--pickle); font-size:clamp(2rem,3.7vw,3.1rem); line-height:1.2; letter-spacing:-.06em; overflow-wrap:anywhere }
+#total.long { font-size:clamp(1.55rem,3vw,2.2rem) }
+.top:has(.long) .groceries { display:none }
+#units { margin-top:5px; color:#ecf7f2; font-size:.95rem }
+.groceries { position:absolute; width:31%; right:4%; bottom:13%; transform:rotate(6deg) }
+#result { padding:var(--pad) var(--pad) 0 }
+h3 { font-size:1.3rem }
+ul { list-style:none; padding:18px 0 23px; border-bottom:2px dashed #ccd9d2 }
+li, dl div { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+li + li { margin-top:12px }
+li b, dd { margin-left:auto; font-weight:650 }
+dl { padding:20px 0 0 }
+dl div + div { margin-top:10px }
+.extra { margin-top:17px; padding:12px 14px; border-radius:9px; background:#e7f8cb; color:var(--forest); font-weight:650 }
+.barcode { width:43%; height:31px; margin:30px auto 24px; background:repeating-linear-gradient(90deg,#274b41 0 2px,transparent 2px 5px,#274b41 5px 6px,transparent 6px 8px,#274b41 8px 12px,transparent 12px 14px,#274b41 14px 15px,transparent 15px 18px,#274b41 18px 21px,transparent 21px 23px) }
+@media(max-width:980px){
+  main.wrap { gap:4%; grid-template-columns:1.14fr 1fr }
+  .pack { column-gap:6px }
+}
+@media(max-width:820px){
+  .wrap { width:min(92%,560px) }
+  main.wrap { display:flex; flex-direction:column; gap:28px; padding:26px 0 48px }
+  .editor, .receipt { width:100%; position:static }
+  .receipt { position:relative }
+  .bar { padding:10px 0 }
+  .brand { font-size:1.3rem; gap:4px }
+  .brand svg { width:30px; height:30px }
+  #reset-demo { font-size:.82rem; padding:0; gap:4px }
+  h1 { font-size:clamp(1.65rem,7vw,2rem) }
+  p, .editor h2 + p { font-size:.9rem }
+  .modes { margin:15px 0; font-size:.92rem }
+  .modes button { gap:4px }
+  .editor h2 { margin-top:20px }
+  .pack button { width:30px }
+  .tag { width:24px; height:24px }
+  select { min-width:57px; padding-left:3px }
+  .cost { padding-left:6px; font-size:.88rem }
+  input { font-size:1rem; padding:11px 6px }
+  #total { font-size:clamp(2rem,9.8vw,2.6rem) }
+  .groceries { width:min(29%,120px) }
+}
+@media(max-width:430px){
+  .pack { column-gap:4px }
+  .pack select { min-width:49px; padding:7px 0; margin:2px }
+  .modes button { font-size:.88rem }
+  .modes svg { width:17px }
+  .receipt { --pad:19px }
+}
+@media(max-width:359px){
+  #reset-demo svg, .modes svg { display:none }
+  .pack input { padding-inline:4px }
+  .pack button { width:24px }
+  #total { font-size:1.7rem }
+}
