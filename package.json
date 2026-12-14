@@ -1,0 +1,19 @@
+{
+  "name": "cesta-exata",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.mjs"
+  },
+  "exports": "./src/solver.js",
+  "main": "./src/solver.js",
+  "files": [
+    "src/solver.js"
+  ],
+  "license": "MIT"
+}

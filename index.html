@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CestaExata · Compare embalagens</title>
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="basket" viewBox="0 0 44 44">
+    <path d="M9 21 18 6m17 15L26 6" stroke="#064638" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <path d="M2 17h40l-5 19q-1 4-5 4H12q-4 0-5-4Z" fill="#064638"/>
+    <path d="m15 27 5 5 9-9" fill="none" stroke="#baed69" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></symbol>
+  <symbol id="weight" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M6 9h12l3 12H3z"/></symbol>
+  <symbol id="volume" viewBox="0 0 24 24"><path d="M12 2c-2 4-7 9-7 13a7 7 0 0 0 14 0c0-4-5-9-7-13ZM9 15q0 3 3 3"/></symbol>
+  <symbol id="count" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 20V12L3 7m9 5 9-5m-13-2.5 9 5"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="remove" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><svg aria-hidden="true"><use href="#basket"/></svg>CestaExata</div>
+    <button id="reset-demo"><svg aria-hidden="true"><use href="#reset"/></svg>Restaurar exemplo</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="editor" aria-labelledby="title">
+    <h1 id="title">Quanto você precisa?</h1>
+    <p>Compare tamanhos do mesmo produto e pague o menor total no caixa.</p>
+    <div class="modes" role="group" aria-label="Tipo de medida">
+      <button data-mode="weight" aria-pressed="true"><svg aria-hidden="true"><use href="#weight"/></svg>Peso</button>
+      <button data-mode="volume" aria-pressed="false"><svg aria-hidden="true"><use href="#volume"/></svg>Volume</button>
+      <button data-mode="count" aria-pressed="false"><svg aria-hidden="true"><use href="#count"/></svg>Unidades</button>
+    </div>
+    <label for="target">Quantidade desejada</label>
+    <div id="target-box" class="field"></div>
+    <small id="limits"></small>
+    <h2>Embalagens</h2>
+    <p>Informe o tamanho e o preço de cada pacote.</p>
+    <div id="packs"></div>
+    <button id="add"><svg aria-hidden="true"><use href="#plus"/></svg>Adicionar embalagem</button>
+    <details>
+      <summary>Como é feita a comparação?</summary>
+      <p>O cálculo combina pacotes inteiros sem limite de estoque. Em caso de empate no preço total, vale a menor sobra e depois o menor número de pacotes. Preços por medida são arredondados só para exibição.</p>
+    </details>
+  </section>
+  <aside class="receipt" aria-label="Resultado da comparação">
+    <div class="top">
+      <h2>Menor total</h2>
+      <strong id="total"></strong>
+      <span id="units"></span>
+      <svg class="groceries" aria-hidden="true" viewBox="0 0 148 152">
+        <g stroke="#064638" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+          <g transform="rotate(-23 46 61)">
+            <rect x="26" y="5" width="32" height="104" rx="16" fill="#ffb846"/>
+            <path d="m27 31 13-8m-13 26 13-8m-13 26 13-8" fill="none"/>
+          </g>
+          <path fill="#baed69" d="M68 71C35 28 58 8 74 28 73-8 111 5 97 35c17-25 45 4 3 37Z"/>
+          <path d="m78 69 11-40m-7 28-11-18m13 9 17-8" fill="none"/>
+          <path d="m91 112 16-48-1-14 8-21 15 5-8 21-8 9-12 48Z" fill="#f9ffed"/>
+          <path d="m114 27 18 6-3 8-18-6Z" fill="#ffb846"/>
+          <circle cx="66" cy="75" r="22" fill="#ff815a"/>
+          <path d="m59 48 7 9 7-6" fill="none"/>
+          <path d="m15 82 119-6-10 57q-1 8-10 8l-74 4q-10 0-12-9Z" fill="#baed69"/>
+          <path d="m9 73 129-7 1 15-129 7Z" fill="#f4ffe5"/>
+          <path d="m29 79 35-33m61 28L87 45" stroke="#064638" stroke-width="11"/>
+          <path d="m29 79 35-33m61 28L87 45" stroke="#ffb846" stroke-width="5"/>
+          <path d="m45 101 4 26m16-27 2 26m18-27-1 26m22-27-4 26" stroke-width="7"/>
+        </g>
+      </svg>
+    </div>
+    <div id="result" aria-live="polite" aria-atomic="true"></div>
+    <div class="barcode" aria-hidden="true"></div>
+  </aside>
+</main>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

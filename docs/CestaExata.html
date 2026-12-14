@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CestaExata · Compare embalagens</title>
+  <style>
+:root {
+  --forest:#064638;
+  --pickle:#baed69;
+  --ice:#f2f6f0;
+  --ink:#14382e;
+  --soft:#49665c;
+  --line:#acc1b6;
+  color:var(--ink);
+  background:var(--ice);
+  font:16px/1.45 "Avenir Next", "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+* { box-sizing:border-box }
+body, h1, h2, p, h3, ul, dl, dd { margin:0 }
+.wrap { width:min(1070px,92%); margin:auto }
+header { border-bottom:1px solid #d4e2d6 }
+.bar, .brand, button, .field, .modes { display:flex; align-items:center }
+.bar { justify-content:space-between; padding:21px 0 }
+.brand { font-weight:850; letter-spacing:-1.4px; font-size:1.65rem; gap:8px }
+.brand svg { width:40px; height:40px }
+.symbols { position:absolute; width:0; height:0 }
+button, select, input { font:inherit; color:inherit; border:0; background:none; padding:0; min-width:0 }
+input { width:100%; font-weight:650; font-size:1.1rem; padding:10px 12px }
+button, select, summary { cursor:pointer }
+button { justify-content:center; gap:8px; min-height:44px; font-weight:650; border-radius:10px }
+button svg { flex:none; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+[hidden] { display:none }
+#reset-demo { font-size:.91rem; color:var(--forest); padding:0 8px }
+button:hover, #reset-demo:hover { background:#dcead9 }
+:focus-visible { outline:3px solid #1972b7; outline-offset:3px }
+main.wrap { display:grid; grid-template-columns:1.26fr 1fr; align-items:start; gap:8%; padding:clamp(34px,6vh,80px) 0 }
+h1, h2, h3 { line-height:1.2; letter-spacing:-.035em; font-weight:800 }
+h1 { font-size:clamp(2rem,3.55vw,2.85rem); letter-spacing:-.055em }
+p { color:var(--soft); margin-top:8px }
+.modes { background:#e0ebdf; border-radius:14px; padding:5px; gap:3px; margin:24px 0 20px }
+.modes button { flex:1 }
+.modes [aria-pressed=true] { color:white; background:var(--forest) }
+.editor > label { font-weight:650; font-size:.95rem }
+.field { background:white; border:1px solid var(--line); border-radius:11px; min-width:0 }
+.field:focus-within { outline:3px solid #1972b7; outline-offset:1px }
+.field :focus { outline:none }
+.field:has([aria-invalid=true]) { border-color:#b3311c }
+select { min-width:68px; font-weight:600; background:#eaf2e8; border-radius:7px; padding:7px 5px 7px 10px; margin:4px; text-align:center }
+select:disabled { opacity:1; cursor:default }
+#target-box { margin:6px 0 }
+#target { font-size:1.35rem; padding:10px 15px }
+#target-unit { min-width:86px; margin:6px; padding:9px }
+small { color:var(--soft); font-size:.84rem }
+h2 { font-size:1.5rem }
+.editor h2 { margin-top:28px }
+.editor h2 + p { margin-top:4px; font-size:.95rem }
+#packs { margin:18px 0 }
+.pack { display:grid; grid-template-columns:auto 1.15fr 1fr auto; gap:3px 10px; align-items:center; margin-top:12px }
+.pack:not(:has(button)) { grid-template-columns:auto 1.15fr 1fr }
+.tag { width:29px; height:29px; border-radius:50%; background:#dbe9d7; color:var(--forest); font-weight:750; display:grid; place-items:center; font-size:.88rem }
+.cost { padding-left:12px; color:var(--soft) }
+.cost input { padding-left:7px; color:var(--ink) }
+.pack button { width:38px; color:var(--soft) }
+.pack small { grid-column:2/-1 }
+.error { color:#9b2918 }
+#add { width:100%; color:var(--forest); min-height:48px; border:1.5px dashed #6a897c }
+details { margin-top:22px; font-size:.93rem }
+summary { color:var(--forest); font-weight:600 }
+.receipt { position:sticky; top:24px; background:white; border-radius:20px 20px 0 0; filter:drop-shadow(0 12px 18px #09382714); --pad:clamp(22px,3vw,36px) }
+.receipt::after { content:""; position:absolute; left:0; right:0; bottom:-11px; height:12px; background:linear-gradient(135deg, white 50%, transparent 50%) 0/22px 22px, linear-gradient(-135deg, white 50%, transparent 50%) 0/22px 22px }
+.top { position:relative; background:var(--forest); color:white; border-radius:inherit; padding:var(--pad); overflow:hidden; display:grid; gap:4px }
+.top h2 { font-size:1.08rem; font-weight:500; letter-spacing:0 }
+#total { color:var(--pickle); font-size:clamp(2rem,3.7vw,3.1rem); line-height:1.2; letter-spacing:-.06em; overflow-wrap:anywhere }
+#total.long { font-size:clamp(1.55rem,3vw,2.2rem) }
+.top:has(.long) .groceries { display:none }
+#units { margin-top:5px; color:#ecf7f2; font-size:.95rem }
+.groceries { position:absolute; width:31%; right:4%; bottom:13%; transform:rotate(6deg) }
+#result { padding:var(--pad) var(--pad) 0 }
+h3 { font-size:1.3rem }
+ul { list-style:none; padding:18px 0 23px; border-bottom:2px dashed #ccd9d2 }
+li, dl div { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+li + li { margin-top:12px }
+li b, dd { margin-left:auto; font-weight:650 }
+dl { padding:20px 0 0 }
+dl div + div { margin-top:10px }
+.extra { margin-top:17px; padding:12px 14px; border-radius:9px; background:#e7f8cb; color:var(--forest); font-weight:650 }
+.barcode { width:43%; height:31px; margin:30px auto 24px; background:repeating-linear-gradient(90deg,#274b41 0 2px,transparent 2px 5px,#274b41 5px 6px,transparent 6px 8px,#274b41 8px 12px,transparent 12px 14px,#274b41 14px 15px,transparent 15px 18px,#274b41 18px 21px,transparent 21px 23px) }
+@media(max-width:980px){
+  main.wrap { gap:4%; grid-template-columns:1.14fr 1fr }
+  .pack { column-gap:6px }
+}
+@media(max-width:820px){
+  .wrap { width:min(92%,560px) }
+  main.wrap { display:flex; flex-direction:column; gap:28px; padding:26px 0 48px }
+  .editor, .receipt { width:100%; position:static }
+  .receipt { position:relative }
+  .bar { padding:10px 0 }
+  .brand { font-size:1.3rem; gap:4px }
+  .brand svg { width:30px; height:30px }
+  #reset-demo { font-size:.82rem; padding:0; gap:4px }
+  h1 { font-size:clamp(1.65rem,7vw,2rem) }
+  p, .editor h2 + p { font-size:.9rem }
+  .modes { margin:15px 0; font-size:.92rem }
+  .modes button { gap:4px }
+  .editor h2 { margin-top:20px }
+  .pack button { width:30px }
+  .tag { width:24px; height:24px }
+  select { min-width:57px; padding-left:3px }
+  .cost { padding-left:6px; font-size:.88rem }
+  input { font-size:1rem; padding:11px 6px }
+  #total { font-size:clamp(2rem,9.8vw,2.6rem) }
+  .groceries { width:min(29%,120px) }
+}
+@media(max-width:430px){
+  .pack { column-gap:4px }
+  .pack select { min-width:49px; padding:7px 0; margin:2px }
+  .modes button { font-size:.88rem }
+  .modes svg { width:17px }
+  .receipt { --pad:19px }
+}
+@media(max-width:359px){
+  #reset-demo svg, .modes svg { display:none }
+  .pack input { padding-inline:4px }
+  .pack button { width:24px }
+  #total { font-size:1.7rem }
+}
+
+</style>
+<!--
+MIT License
+
+Copyright (c) 2026 Nicolas Braine
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="basket" viewBox="0 0 44 44">
+    <path d="M9 21 18 6m17 15L26 6" stroke="#064638" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <path d="M2 17h40l-5 19q-1 4-5 4H12q-4 0-5-4Z" fill="#064638"/>
+    <path d="m15 27 5 5 9-9" fill="none" stroke="#baed69" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></symbol>
+  <symbol id="weight" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M6 9h12l3 12H3z"/></symbol>
+  <symbol id="volume" viewBox="0 0 24 24"><path d="M12 2c-2 4-7 9-7 13a7 7 0 0 0 14 0c0-4-5-9-7-13ZM9 15q0 3 3 3"/></symbol>
+  <symbol id="count" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 20V12L3 7m9 5 9-5m-13-2.5 9 5"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="remove" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><svg aria-hidden="true"><use href="#basket"/></svg>CestaExata</div>
+    <button id="reset-demo"><svg aria-hidden="true"><use href="#reset"/></svg>Restaurar exemplo</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="editor" aria-labelledby="title">
+    <h1 id="title">Quanto você precisa?</h1>
+    <p>Compare tamanhos do mesmo produto e pague o menor total no caixa.</p>
+    <div class="modes" role="group" aria-label="Tipo de medida">
+      <button data-mode="weight" aria-pressed="true"><svg aria-hidden="true"><use href="#weight"/></svg>Peso</button>
+      <button data-mode="volume" aria-pressed="false"><svg aria-hidden="true"><use href="#volume"/></svg>Volume</button>
+      <button data-mode="count" aria-pressed="false"><svg aria-hidden="true"><use href="#count"/></svg>Unidades</button>
+    </div>
+    <label for="target">Quantidade desejada</label>
+    <div id="target-box" class="field"></div>
+    <small id="limits"></small>
+    <h2>Embalagens</h2>
+    <p>Informe o tamanho e o preço de cada pacote.</p>
+    <div id="packs"></div>
+    <button id="add"><svg aria-hidden="true"><use href="#plus"/></svg>Adicionar embalagem</button>
+    <details>
+      <summary>Como é feita a comparação?</summary>
+      <p>O cálculo combina pacotes inteiros sem limite de estoque. Em caso de empate no preço total, vale a menor sobra e depois o menor número de pacotes. Preços por medida são arredondados só para exibição.</p>
+    </details>
+  </section>
+  <aside class="receipt" aria-label="Resultado da comparação">
+    <div class="top">
+      <h2>Menor total</h2>
+      <strong id="total"></strong>
+      <span id="units"></span>
+      <svg class="groceries" aria-hidden="true" viewBox="0 0 148 152">
+        <g stroke="#064638" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+          <g transform="rotate(-23 46 61)">
+            <rect x="26" y="5" width="32" height="104" rx="16" fill="#ffb846"/>
+            <path d="m27 31 13-8m-13 26 13-8m-13 26 13-8" fill="none"/>
+          </g>
+          <path fill="#baed69" d="M68 71C35 28 58 8 74 28 73-8 111 5 97 35c17-25 45 4 3 37Z"/>
+          <path d="m78 69 11-40m-7 28-11-18m13 9 17-8" fill="none"/>
+          <path d="m91 112 16-48-1-14 8-21 15 5-8 21-8 9-12 48Z" fill="#f9ffed"/>
+          <path d="m114 27 18 6-3 8-18-6Z" fill="#ffb846"/>
+          <circle cx="66" cy="75" r="22" fill="#ff815a"/>
+          <path d="m59 48 7 9 7-6" fill="none"/>
+          <path d="m15 82 119-6-10 57q-1 8-10 8l-74 4q-10 0-12-9Z" fill="#baed69"/>
+          <path d="m9 73 129-7 1 15-129 7Z" fill="#f4ffe5"/>
+          <path d="m29 79 35-33m61 28L87 45" stroke="#064638" stroke-width="11"/>
+          <path d="m29 79 35-33m61 28L87 45" stroke="#ffb846" stroke-width="5"/>
+          <path d="m45 101 4 26m16-27 2 26m18-27-1 26m22-27-4 26" stroke-width="7"/>
+        </g>
+      </svg>
+    </div>
+    <div id="result" aria-live="polite" aria-atomic="true"></div>
+    <div class="barcode" aria-hidden="true"></div>
+  </aside>
+</main>
+<script type="module">
+// Read base units and cents directly from decimal digits. No floating-point rounding.
+function scaled(text, digits, max) {
+  if (typeof text !== 'string') return null;
+  const match = /^(\d+)(?:[.,](\d+))?$/.exec(text.trim());
+  if (!match || (match[2]?.length ?? 0) > digits) return null;
+  const value = Number(match[1] + (match[2] ?? '').padEnd(digits, '0'));
+  return value > 0 && value <= max ? value : null;
+}
+
+function quantity(text, unit) {
+  if (!['g', 'kg', 'ml', 'L', 'un'].includes(unit)) return null;
+  return scaled(text, unit === 'kg' || unit === 'L' ? 3 : 0, 100000);
+}
+
+function price(text) {
+  return scaled(text, 2, 9999999);
+}
+
+// For each remaining need r, try every first pack, then reuse the best suffix.
+// Every pack is positive, so the suffix is already known or the target is met.
+function solve(target, packs) {
+  if (!Number.isInteger(target) || target < 1 || target > 100000 ||
+      !Array.isArray(packs) || packs.length < 2 || packs.length > 5 ||
+      Array.from(packs).some(p => !p || !Number.isInteger(p.size) || p.size < 1 || p.size > 100000 ||
+                      !Number.isInteger(p.cost) || p.cost < 1 || p.cost > 9999999)) {
+    throw new RangeError('Invalid target or pack');
+  }
+  const costs = new Float64Array(target + 1);
+  const sizes = new Int32Array(target + 1);
+  const counts = new Int32Array(target + 1);
+  const choices = new Uint8Array(target + 1);
+  for (let r = 1; r <= target; r++) {
+    costs[r] = Infinity;
+    for (let i = 0; i < packs.length; i++) {
+      const pack = packs[i];
+      const rest = Math.max(0, r - pack.size);
+      const cost = pack.cost + costs[rest];
+      const size = pack.size + sizes[rest];
+      const count = counts[rest] + 1;
+      if (cost < costs[r] || (cost === costs[r] &&
+          (size < sizes[r] || (size === sizes[r] && count < counts[r])))) {
+        costs[r] = cost;
+        sizes[r] = size;
+        counts[r] = count;
+        choices[r] = i;
+      }
+    }
+  }
+
+  const recipe = packs.map(() => 0);
+  for (let r = target; r > 0;) {
+    const i = choices[r];
+    recipe[i]++;
+    r -= packs[i].size;
+  }
+  return { cost: costs[target], size: sizes[target], count: counts[target], recipe };
+}
+
+
+
+const $ = id => document.getElementById(id);
+const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const money = cents => currency.format(cents / 100);
+const number = value => value.toLocaleString('pt-BR', { useGrouping: false });
+const modes = {
+  weight: { units: ['g', 'kg'], target: '1,5', sizes: ['500', '1'] },
+  volume: { units: ['ml', 'L'], target: '1,5', sizes: ['500', '1'] },
+  count: { units: ['un'], target: '12', sizes: ['4', '8'] },
+};
+
+let mode, units, base, standard, scale;
+let drafts = {};
+
+function measure(size) {
+  return size >= scale ? `${number(size / scale)} ${standard}` : `${size} ${base}`;
+}
+
+function field(id, label, unit) {
+  const options = units.map(u => `<option ${u === unit ? 'selected' : ''}>${u}</option>`).join('');
+  return `<input id="${id}" inputmode="decimal" autocomplete="off" aria-label="${label}">
+    <select id="${id}-unit" aria-label="Unidade de ${label}" ${units.length === 1 ? 'disabled' : ''}>${options}</select>`;
+}
+
+function readPacks() {
+  return [...$('packs').children].map((_, i) => ({
+    size: $('size' + i).value, unit: $('size' + i + '-unit').value, cost: $('cost' + i).value,
+  }));
+}
+
+function renderPacks(packs) {
+  $('packs').innerHTML = packs.map((_, i) => `
+    <div class="pack">
+      <span class="tag">${'ABCDE'[i]}</span>
+      <div class="field">${field('size' + i, 'Tamanho ' + 'ABCDE'[i], packs[i].unit)}</div>
+      <label class="field cost">R$<input id="cost${i}" aria-label="Preço ${'ABCDE'[i]}" inputmode="decimal" autocomplete="off"></label>
+      ${packs.length > 2 ? `<button data-remove="${i}" aria-label="Remover embalagem ${'ABCDE'[i]}"><svg aria-hidden="true"><use href="#remove"/></svg></button>` : ''}
+      <small id="rate${i}"></small>
+    </div>`).join('');
+  packs.forEach((pack, i) => {
+    $('size' + i).value = pack.size;
+    $('cost' + i).value = pack.cost;
+  });
+  $('add').hidden = packs.length === 5;
+  update();
+}
+
+function selectMode(key) {
+  if (mode) {
+    drafts[mode] = { target: $('target').value, unit: $('target-unit').value, packs: readPacks() };
+  }
+  mode = key;
+  const config = modes[key];
+  units = config.units;
+  base = units[0];
+  standard = units.at(-1);
+  scale = units.length === 1 ? 1 : 1000;
+  const draft = drafts[key];
+  document.querySelectorAll('[data-mode]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.mode === key));
+  });
+  $('target-box').innerHTML = field('target', 'Quantidade desejada', draft?.unit ?? standard);
+  $('target').value = draft?.target ?? config.target;
+  $('limits').textContent = `De 1 ${base} até ${measure(100000)}. ${scale === 1 ? 'Use números inteiros.' : 'Use até 3 casas em ' + standard + ' e inteiros em ' + base + '.'}`;
+  renderPacks(draft?.packs ?? config.sizes.map((size, i) => ({
+    size, unit: i ? standard : base, cost: i ? '16,50' : '8,90',
+  })));
+}
+
+function update() {
+  const target = quantity($('target').value, $('target-unit').value);
+  $('target').setAttribute('aria-invalid', !target);
+  const packs = readPacks().map((row, i) => {
+    const size = quantity(row.size, row.unit);
+    const cost = price(row.cost);
+    $('size' + i).setAttribute('aria-invalid', !size);
+    $('cost' + i).setAttribute('aria-invalid', !cost);
+    const rate = $('rate' + i);
+    rate.classList.toggle('error', !size || !cost);
+    if (!size) rate.textContent = `Use de 1 ${base} até ${measure(100000)}.`;
+    else if (!cost) rate.textContent = 'Use de R$ 0,01 a R$ 99.999,99, sem ponto de milhar.';
+    else {
+      const cents = cost * scale / size;
+      rate.textContent = `${cents < 1 ? 'Menos de ' + money(1) : money(cents)} por ${standard}`;
+    }
+    return { size, cost };
+  });
+  if (!target || packs.some(p => !p.cost || !p.size)) {
+    $('total').textContent = '—';
+    $('units').textContent = 'Cálculo em pausa';
+    $('result').textContent = target ? 'Confira o tamanho e o preço das embalagens.' : 'Confira a quantidade desejada.';
+    return;
+  }
+  const result = solve(target, packs);
+  $('total').textContent = money(result.cost);
+  $('total').classList.toggle('long', result.cost >= 100000);
+  $('units').textContent = `${result.count} ${result.count === 1 ? 'embalagem' : 'embalagens'}`;
+  const items = result.recipe.map((n, i) => !n ? '' : `
+    <li><span class="tag">${'ABCDE'[i]}</span>
+      <span>${n} × ${measure(packs[i].size)}</span>
+      <b>${money(n * packs[i].cost)}</b>
+    </li>`).join('');
+  $('result').innerHTML = `<h3>Leve na cesta</h3><ul>${items}</ul>
+    <dl>
+      <div><dt>Você precisa</dt><dd>${measure(target)}</dd></div>
+      <div><dt>Você leva</dt><dd>${measure(result.size)}</dd></div>
+      <div class="extra"><dt>Sobra</dt><dd>${result.size === target ? 'Nenhuma' : measure(result.size - target)}</dd></div>
+    </dl>`;
+}
+
+$('reset-demo').onclick = () => {
+  mode = null;
+  drafts = {};
+  selectMode('weight');
+};
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => selectMode(b.dataset.mode));
+$('add').onclick = () => {
+  const packs = readPacks();
+  if (packs.length >= 5) return;
+  renderPacks([...packs, { size: '', unit: base, cost: '' }]);
+  $('size' + packs.length).focus();
+};
+$('packs').onclick = event => {
+  const button = event.target.closest('button[data-remove]');
+  if (!button) return;
+  const i = Number(button.dataset.remove);
+  renderPacks(readPacks().filter((_, index) => index !== i));
+  ($('size' + i) ?? $('add')).focus();
+};
+document.querySelector('.editor').addEventListener('input', update);
+selectMode('weight');
+
+</script>
+</body>
+</html>
